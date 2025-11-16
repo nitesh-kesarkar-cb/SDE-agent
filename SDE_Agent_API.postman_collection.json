@@ -1,0 +1,233 @@
+{
+	"info": {
+		"_postman_id": "sde-agent-api-collection",
+		"name": "SDE Agent API",
+		"description": "Postman collection for testing SDE Agent - Multi-Agent AI Bug Fixing System",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health & Status",
+			"item": [
+				{
+					"name": "System Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"health"
+							]
+						},
+						"description": "Check the overall health status of the SDE Agent system"
+					},
+					"response": []
+				},
+				{
+					"name": "Agent Health Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"agents",
+								"health"
+							]
+						},
+						"description": "Get health status of all agents (Manager, JIRA Monitor, Environment Setup, Bug Fixer, PR Manager)"
+					},
+					"response": []
+				}
+			],
+			"description": "Health check endpoints for monitoring system and agent status"
+		},
+		{
+			"name": "Workflows",
+			"description": "Workflow management endpoints for starting, monitoring, and controlling bug fixing workflows",
+			"item": [
+				{
+					"name": "Start Workflow",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.workflow_id && jsonData.workflow_id !== 'pending') {",
+									"        pm.collectionVariables.set('workflow_id', jsonData.workflow_id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"bug_key\": \"PROJ-123\",\n    \"repository_url\": \"https://github.com/owner/repo\",\n    \"bug_summary\": \"Application crashes on login\",\n    \"bug_description\": \"When users try to log in with invalid credentials, the application crashes instead of showing an error message. This happens in the authentication module.\",\n    \"priority\": \"High\",\n    \"components\": [\"authentication\", \"frontend\"]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/workflows/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"workflows",
+								"start"
+							]
+						},
+						"description": "Start a new bug fixing workflow. The system will:\n1. Set up the development environment\n2. Analyze and fix the bug\n3. Generate tests\n4. Create a pull request"
+					},
+					"response": []
+				},
+				{
+					"name": "List All Workflows",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/workflows",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"workflows"
+							]
+						},
+						"description": "List all workflows with their current status and metrics"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Workflow Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/workflows/{{workflow_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"workflows",
+								"{{workflow_id}}"
+							]
+						},
+						"description": "Get detailed status of a specific workflow including current state, bug info, repository URL, branch name, PR number, and any error messages"
+					},
+					"response": []
+				},
+				{
+					"name": "Pause Workflow",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/workflows/{{workflow_id}}/pause",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"workflows",
+								"{{workflow_id}}",
+								"pause"
+							]
+						},
+						"description": "Pause a running workflow. The workflow can be resumed later."
+					},
+					"response": []
+				},
+				{
+					"name": "Resume Workflow",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/workflows/{{workflow_id}}/resume",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"workflows",
+								"{{workflow_id}}",
+								"resume"
+							]
+						},
+						"description": "Resume a paused workflow. The workflow will continue from where it was paused."
+					},
+					"response": []
+				},
+				{
+					"name": "Stop Workflow",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/workflows/{{workflow_id}}/stop",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"workflows",
+								"{{workflow_id}}",
+								"stop"
+							]
+						},
+						"description": "Stop a workflow. This will clean up resources and containers associated with the workflow."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "workflow_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

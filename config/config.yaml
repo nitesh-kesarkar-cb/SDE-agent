@@ -1,0 +1,49 @@
+# SDE Agent Configuration
+
+redis:
+  host: ${REDIS_HOST:localhost}
+  port: ${REDIS_PORT:6379}
+  db: ${REDIS_DB:0}
+  password: ${REDIS_PASSWORD:}
+  decode_responses: true
+  socket_timeout: 5
+  socket_connect_timeout: 5
+
+openai:
+  api_key: ${OPENAI_API_KEY:}
+  model: ${OPENAI_MODEL:gpt-4}
+  max_tokens: ${OPENAI_MAX_TOKENS:4000}
+  temperature: ${OPENAI_TEMPERATURE:0.7}
+  timeout: 60
+
+github:
+  token: ${GITHUB_TOKEN:}
+  username: ${GITHUB_USERNAME:}
+  base_url: https://api.github.com
+  timeout: 30
+
+jira:
+  server: ${JIRA_SERVER:}
+  email: ${JIRA_EMAIL:}
+  api_token: ${JIRA_API_TOKEN:}
+  project_keys: ${JIRA_PROJECT_KEYS:}
+  poll_interval: ${JIRA_MONITOR_INTERVAL_SECONDS:300}
+
+manager:
+  host: ${MANAGER_HOST:0.0.0.0}
+  port: ${MANAGER_PORT:8000}
+  workflow_timeout: ${WORKFLOW_TIMEOUT_SECONDS:3600}
+  max_retries: ${MAX_RETRIES:3}
+  retry_backoff_base: ${RETRY_BACKOFF_BASE:2}
+  retry_max_delay: ${RETRY_MAX_DELAY:30}
+  health_check_interval: 30
+
+docker:
+  network_name: ${DOCKER_NETWORK_NAME:sde-agent-network}
+  workspace_base: ${DOCKER_WORKSPACE_BASE:/tmp/sde-agent-workspaces}
+  container_timeout: 300
+
+logging:
+  level: ${LOG_LEVEL:INFO}
+  format: ${LOG_FORMAT:json}
+

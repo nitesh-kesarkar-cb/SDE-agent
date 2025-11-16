@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: sde-agent-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sde-agent-network
+
+  sde-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sde-agent
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4}
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITHUB_USERNAME=${GITHUB_USERNAME}
+      - JIRA_SERVER=${JIRA_SERVER}
+      - JIRA_EMAIL=${JIRA_EMAIL}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN}
+      - JIRA_PROJECT_KEYS=${JIRA_PROJECT_KEYS}
+      - MANAGER_HOST=0.0.0.0
+      - MANAGER_PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - DOCKER_WORKSPACE_BASE_HOST=${PWD}/workspaces
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./workspaces:/tmp/sde-agent-workspaces
+    networks:
+      - sde-agent-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+
+networks:
+  sde-agent-network:
+    driver: bridge
+

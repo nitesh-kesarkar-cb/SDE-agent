@@ -1,0 +1,139 @@
+Checking `docker-compose.yml` for service names:
+
+
+[1 tool called]
+
+
+Docker Compose commands for your SDE Agent setup:
+
+## Modern Docker Compose Command (Recommended)
+
+The newer Docker Compose plugin uses `docker compose` (no hyphen):
+
+```bash
+docker compose up -d
+```
+
+## Service-Specific Commands
+
+Start specific services by name:
+
+```bash
+# Start only Redis
+docker compose up -d redis
+
+# Start only SDE Agent (will also start Redis due to depends_on)
+docker compose up -d sde-agent
+
+# Start both services
+docker compose up -d redis sde-agent
+```
+
+## Complete Command Reference
+
+### Starting Services
+
+```bash
+# Start all services in detached mode (background)
+docker compose up -d
+
+# Start all services and see logs
+docker compose up
+
+# Start specific service
+docker compose up -d redis
+docker compose up -d sde-agent
+```
+
+### Stopping Services
+
+```bash
+# Stop all services
+docker compose down
+
+# Stop specific service
+docker compose stop redis
+docker compose stop sde-agent
+
+# Stop and remove containers
+docker compose down -v  # Also removes volumes
+```
+
+### Viewing Status
+
+```bash
+# List running containers
+docker compose ps
+
+# View logs
+docker compose logs
+
+# View logs for specific service
+docker compose logs sde-agent
+docker compose logs redis
+
+# Follow logs (live)
+docker compose logs -f sde-agent
+```
+
+### Rebuilding
+
+```bash
+# Rebuild and start
+docker compose up -d --build
+
+# Rebuild specific service
+docker compose up -d --build sde-agent
+```
+
+### Restarting
+
+```bash
+# Restart all services
+docker compose restart
+
+# Restart specific service
+docker compose restart sde-agent
+docker compose restart redis
+```
+
+## Quick Reference for Your Project
+
+```bash
+# Start everything
+docker compose up -d
+
+# Check status
+docker compose ps
+
+# View SDE Agent logs
+docker compose logs -f sde-agent
+
+# Restart SDE Agent
+docker compose restart sde-agent
+
+# Stop everything
+docker compose down
+
+# Stop and clean up (removes volumes)
+docker compose down -v
+```
+
+## Container Names
+
+Your containers are named:
+- `sde-agent-redis` (Redis service)
+- `sde-agent` (Main application)
+
+You can also reference them directly:
+```bash
+docker logs sde-agent
+docker restart sde-agent-redis
+```
+
+## Note: docker-compose vs docker compose
+
+- `docker-compose` (with hyphen) - Legacy standalone tool
+- `docker compose` (without hyphen) - Modern Docker Compose plugin (recommended)
+
+Both work, but `docker compose` is the newer standard. Use whichever is installed on your system.
